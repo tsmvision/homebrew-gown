@@ -1,9 +1,9 @@
 class Gown < Formula
   desc "Native compiler for Gown with checked ownership and borrowing"
   homepage "https://github.com/tsmvision/gown"
-  url "https://github.com/tsmvision/gown/archive/d286c8c4324fe88b007b95b5bd414ed076a88ca6.tar.gz"
+  url "https://github.com/tsmvision/gown/archive/79ef5dcc08ee463e4e09580b7ef462c4e5985827.tar.gz"
   version "go1.27.5"
-  sha256 "e5ba89661b8193b75ecf65e5682f5d0ef711abbac7a830e124b62b9cd0305e8c"
+  sha256 "ced825d716897b61057a5db3de80d71c1eb5b05e2aef728830b32f1b3d1d4fe1"
   revision 3
 
   depends_on "rust" => :build
@@ -50,7 +50,7 @@ class Gown < Formula
     assert_path_exists libexec/"docs/gown-one-page.html"
     assert_path_exists libexec/"src/gown.mod"
     packages = shell_output("#{bin}/gown list std").lines.map(&:chomp)
-    %w[sort hash/crc32 math/bits unicode/utf16].each { |pkg| assert_includes packages, pkg }
+    %w[encoding/base32 sort hash/crc32 math/bits unicode/utf16].each { |pkg| assert_includes packages, pkg }
 
     # A working build must use the dependency even if PATH has a broken clang.
     assert_path_exists Formula["llvm"].opt_bin/"clang"
@@ -73,6 +73,11 @@ class Gown < Formula
       }
     GOWN
     assert_equal "ok\n", shell_output("#{bin}/gown run #{libexec}/examples/stdlib.gown").lines.last
+    assert_equal "illegal base32 data at input byte 8\nok\n",
+                 shell_output("#{bin}/gown run #{libexec}/tests/pass/go-base32.gown")
+    error = shell_output("#{bin}/gown build -o invalid #{libexec}/tests/fail/base32-short.gown 2>&1", 1)
+    assert_match "E104", error
+    refute_path_exists testpath/"invalid"
     system bin/"gown", "build", "-o", "answer", "answer.gown"
     assert_equal "42", shell_output("./answer").strip
 

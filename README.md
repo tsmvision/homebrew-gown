@@ -1,6 +1,6 @@
 # Gown for Homebrew
 
-This public tap installs [Gown](https://github.com/tsmvision/gown) on Apple silicon with macOS 26 or later. It provides a native compiler with checked ownership and borrowing, the [standard library](https://github.com/tsmvision/gown/blob/d286c8c4324fe88b007b95b5bd414ed076a88ca6/docs/standard-library.md), examples and an offline manual.
+This public tap installs [Gown](https://github.com/tsmvision/gown) on Apple silicon with macOS 26 or later. It provides a native compiler with checked ownership and borrowing, the [standard library](https://github.com/tsmvision/gown/blob/79ef5dcc08ee463e4e09580b7ef462c4e5985827/docs/standard-library.md), examples and an offline manual.
 
 ## Install on a Mac
 
@@ -19,7 +19,7 @@ For `gown build`, `gown run` and `gown test`, the launcher selects `$(brew --pre
 
 ## Check the installation
 
-`gown version` prints `gown version go1.27.5 darwin/arm64`. Revision 3 follows [Go command conventions](https://github.com/tsmvision/gown/blob/d286c8c4324fe88b007b95b5bd414ed076a88ca6/docs/cli.md). The top-level flags `-v`, `-V` and `--version` produce the unknown flag diagnostic and usage on standard error, leave standard output empty and exit with status 2. Use `gown help` or `gown help build` for usage.
+`gown version` prints `gown version go1.27.5 darwin/arm64`. Revision 3 follows [Go command conventions](https://github.com/tsmvision/gown/blob/79ef5dcc08ee463e4e09580b7ef462c4e5985827/docs/cli.md). The top-level flags `-v`, `-V` and `--version` produce the unknown flag diagnostic and usage on standard error, leave standard output empty and exit with status 2. Use `gown help` or `gown help build` for usage.
 
 ```sh
 release="$(brew --prefix tsmvision/gown/gown)/libexec"
@@ -43,4 +43,4 @@ To register the tap separately, use `brew tap tsmvision/gown`. To remove it, fir
 
 ## Source and verification
 
-Revision 3 builds [Gown d286c8c](https://github.com/tsmvision/gown/commit/d286c8c4324fe88b007b95b5bd414ed076a88ca6) from a SHA-256-pinned [source archive](https://github.com/tsmvision/gown/archive/d286c8c4324fe88b007b95b5bd414ed076a88ca6.tar.gz). Check the [desktop jobs](https://github.com/tsmvision/gown/actions/runs/53103179013) and [Homebrew installation workflow](.github/workflows/homebrew.yml) for this revision before merging. Keep the compiler and `src` at the same revision. Revisions 1 and 2 used the original [go1.27.5 release](https://github.com/tsmvision/gown/releases/tag/go1.27.5), which remains available unchanged. Intel and Rosetta installations are outside this formula's scope.
+Revision 3 builds [Gown 79ef5dc](https://github.com/tsmvision/gown/commit/79ef5dcc08ee463e4e09580b7ef462c4e5985827) from a SHA-256-pinned [source archive](https://github.com/tsmvision/gown/archive/79ef5dcc08ee463e4e09580b7ef462c4e5985827.tar.gz). Check the [desktop jobs](https://github.com/tsmvision/gown/actions/runs/53103787132) and [Homebrew installation workflow](.github/workflows/homebrew.yml) for this revision before merging. Keep the compiler and `src` at the same revision. Revisions 1 and 2 used the original [go1.27.5 release](https://github.com/tsmvision/gown/releases/tag/go1.27.5), which remains available unchanged. Intel and Rosetta installations are outside this formula's scope.
