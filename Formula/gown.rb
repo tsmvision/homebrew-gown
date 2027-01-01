@@ -1,25 +1,27 @@
 class Gown < Formula
   desc "Native compiler for Gown with checked ownership and borrowing"
   homepage "https://github.com/tsmvision/gown"
-  url "https://github.com/tsmvision/gown/releases/download/go1.27.5/gown-go1.27.5-darwin-arm64.tar.gz"
+  url "https://github.com/tsmvision/gown/archive/d286c8c4324fe88b007b95b5bd414ed076a88ca6.tar.gz"
   version "go1.27.5"
-  sha256 "760f822f530848fdc02befd690edf25e9b54fefdc4e1bf209405a5eae75b8dad"
-  revision 2
+  sha256 "e5ba89661b8193b75ecf65e5682f5d0ef711abbac7a830e124b62b9cd0305e8c"
+  revision 3
 
+  depends_on "rust" => :build
   depends_on arch: :arm64
   depends_on macos: :tahoe
   depends_on "llvm"
 
   def install
-    # The CLI checks library/gown.version relative to its real executable.
-    libexec.install Dir["*"]
-    # The original go1.27.5 archive predates the lowercase version flag.
-    # Remove the alias once the release binary handles -v directly.
+    ENV["CARGO_TARGET_DIR"] = buildpath/"target"
+    system "cargo", "build", "--release", "--locked", "--offline", "--package", "gown"
+    (libexec/"bin").install "target/release/gown"
+    libexec.install "VERSION", "src", "docs", "examples", "upstream"
+    (libexec/"tests").install "tests/pass", "tests/fail", "tests/stdlib"
+    (libexec/"REVISION").write "#{File.basename(stable.url, ".tar.gz")}\n"
+    (libexec/"library/gown.version").write "#{version}\n"
+    # Keep the Go-style argument parser in the compiler.
     (bin/"gown").write <<~SH
       #!/bin/sh
-      if [ "$#" -eq 1 ] && [ "$1" = "-v" ]; then
-        set -- -V
-      fi
       case "$1" in
         build|run|test)
           if [ -z "$GOWN_CLANG" ]; then
@@ -36,13 +38,19 @@ class Gown < Formula
   end
 
   test do
-    assert_equal "gown version #{version}", shell_output("#{bin}/gown version").strip
+    assert_equal "gown version #{version} darwin/arm64\n", shell_output("#{bin}/gown version 2>&1")
+    help = shell_output("#{bin}/gown help")
     %w[-v -V --version].each do |flag|
-      assert_equal "gown #{version}\n", shell_output("#{bin}/gown #{flag} 2>&1")
+      expected = "flag provided but not defined: #{flag.sub(/\A--/, "-")}\n#{help}"
+      assert_equal expected, shell_output("#{bin}/gown #{flag} 2>&1", 2)
     end
-    assert_match "gown check FILE", shell_output("#{bin}/gown -v extra 2>&1", 1)
+    assert_equal File.basename(stable.url, ".tar.gz"), (libexec/"REVISION").read.strip
+    assert_equal version.to_s, (libexec/"VERSION").read.strip
     assert_equal version.to_s, (libexec/"library/gown.version").read.strip
     assert_path_exists libexec/"docs/gown-one-page.html"
+    assert_path_exists libexec/"src/gown.mod"
+    packages = shell_output("#{bin}/gown list std").lines.map(&:chomp)
+    %w[sort hash/crc32 math/bits unicode/utf16].each { |pkg| assert_includes packages, pkg }
 
     # A working build must use the dependency even if PATH has a broken clang.
     assert_path_exists Formula["llvm"].opt_bin/"clang"
@@ -64,7 +72,8 @@ class Gown < Formula
           println(n)
       }
     GOWN
-    system bin/"gown", "build", "answer.gown", "-o", "answer"
+    assert_equal "ok\n", shell_output("#{bin}/gown run #{libexec}/examples/stdlib.gown").lines.last
+    system bin/"gown", "build", "-o", "answer", "answer.gown"
     assert_equal "42", shell_output("./answer").strip
 
     (testpath/"moved.gown").write <<~GOWN

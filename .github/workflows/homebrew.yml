@@ -35,5 +35,16 @@ jobs:
           "$(brew --prefix llvm)/bin/clang" --version
           brew test tsmvision/gown/gown
           release="$(brew --prefix tsmvision/gown/gown)/libexec"
-          test "$(gown version)" = "gown version $(cat "$release/VERSION")"
+          test "$(gown version)" = "gown version $(cat "$release/VERSION") darwin/arm64"
+          gown help > help.txt
+          for flag in -v -V --version; do
+            status=0
+            gown "$flag" > actual.out 2> actual.err || status=$?
+            test "$status" = 2
+            test ! -s actual.out
+            printf 'flag provided but not defined: -%s\n' "${flag##*-}" > expected.err
+            cat help.txt >> expected.err
+            cmp actual.err expected.err
+          done
+          gown list std | grep -Fx unicode/utf16
           test "$(gown run "$release/examples/counter.gown")" = "$(printf '40\n42')"
