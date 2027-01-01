@@ -1,9 +1,9 @@
 class Gown < Formula
   desc "Native compiler for Gown with checked ownership and borrowing"
   homepage "https://github.com/tsmvision/gown"
-  url "https://github.com/tsmvision/gown/archive/79ef5dcc08ee463e4e09580b7ef462c4e5985827.tar.gz"
+  url "https://github.com/tsmvision/gown/archive/25eb268ee46ed21e24d45257e0014e4c211b8215.tar.gz"
   version "go1.27.5"
-  sha256 "ced825d716897b61057a5db3de80d71c1eb5b05e2aef728830b32f1b3d1d4fe1"
+  sha256 "71089883bff5b679a43fb505556f0d1d835ab2e0e0f7bbd80dda880d43259156"
   revision 3
 
   depends_on "rust" => :build
@@ -73,6 +73,7 @@ class Gown < Formula
       }
     GOWN
     assert_equal "ok\n", shell_output("#{bin}/gown run #{libexec}/examples/stdlib.gown").lines.last
+    assert_equal "ok\n", shell_output("#{bin}/gown run #{libexec}/tests/pass/go-bits-div.gown")
     assert_equal "illegal base32 data at input byte 8\nok\n",
                  shell_output("#{bin}/gown run #{libexec}/tests/pass/go-base32.gown")
     error = shell_output("#{bin}/gown build -o invalid #{libexec}/tests/fail/base32-short.gown 2>&1", 1)
