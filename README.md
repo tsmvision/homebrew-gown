@@ -8,11 +8,13 @@ Use a native arm64 Homebrew installation on macOS 26 or later. Install the Apple
 
 ```sh
 brew install tsmvision/gown/gown
-gown version
+gown -v
 brew test tsmvision/gown/gown
 ```
 
-The expected version is `gown version go1.27.5`. The [formula](Formula/gown.rb) checks the archive digest and keeps the compiler, library stamp, manual, examples, manifest and upstream notices together under `libexec`. Only the compiler is linked into Homebrew’s bin directory. No Go or Rust toolchain is needed.
+Expect exactly `gown go1.27.5` on one line. The first Homebrew revision adds `-v` as an alias for `-V` while keeping the original release archive intact. Existing installations can run `brew update` and `brew upgrade tsmvision/gown/gown`. The [formula](Formula/gown.rb) checks the archive digest and keeps the compiler, library stamp, manual, examples, manifest and upstream notices together under `libexec`. A small launcher in Homebrew’s bin directory forwards all other arguments unchanged.
+
+The distribution includes the standard library. Version queries do not start a compiler, download packages or require a Go or Rust toolchain. Native builds use Clang, the linker and the SDK from Apple’s command line tools or Xcode. If those are missing, install them with `xcode-select --install`. Use `GOWN_CLANG` only to select a different compiler. Project dependencies use the local paths and exact versions in `gown.mod`.
 
 ## Check the installation
 
