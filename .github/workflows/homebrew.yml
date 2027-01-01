@@ -1,0 +1,37 @@
+name: Homebrew installation
+
+on:
+  push:
+    branches: [main, "packaging/**"]
+    paths:
+      - Formula/gown.rb
+      - .github/workflows/homebrew.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-26
+    timeout-minutes: 10
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install the formula from this revision
+        run: |
+          test "$(uname -m)" = arm64
+          brew tap tsmvision/gown "file://$GITHUB_WORKSPACE"
+          test "$(git -C "$(brew --repo tsmvision/gown)" rev-parse HEAD)" = "$GITHUB_SHA"
+          brew install tsmvision/gown/gown
+      - name: Check the installed compiler and its offline example
+        run: |
+          brew test tsmvision/gown/gown
+          release="$(brew --prefix tsmvision/gown/gown)/libexec"
+          test "$(gown version)" = "gown version $(cat "$release/VERSION")"
+          test "$(gown run "$release/examples/counter.gown")" = "$(printf '40\n42')"
