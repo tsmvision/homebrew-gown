@@ -31,6 +31,8 @@ jobs:
           brew install tsmvision/gown/gown
       - name: Check the installed compiler and its offline example
         run: |
+          brew list --formula --versions llvm
+          "$(brew --prefix llvm)/bin/clang" --version
           brew test tsmvision/gown/gown
           release="$(brew --prefix tsmvision/gown/gown)/libexec"
           test "$(gown version)" = "gown version $(cat "$release/VERSION")"
