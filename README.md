@@ -1,6 +1,6 @@
 # Gown for Homebrew
 
-This public tap installs [Gown](https://github.com/tsmvision/gown) on Apple silicon with macOS 26 or later. It provides a native compiler with checked ownership and borrowing, the [standard library](https://github.com/tsmvision/gown/blob/25eb268ee46ed21e24d45257e0014e4c211b8215/docs/standard-library.md), examples and an offline manual.
+This public tap installs [Gown](https://github.com/tsmvision/gown) on Apple silicon with macOS 26 or later. It provides a native compiler with checked ownership and borrowing, the [standard library](https://github.com/tsmvision/gown/blob/44d0b3372070187d3358fe5d9facf165750ac522/docs/standard-library.md), examples and an offline manual.
 
 ## Install on a Mac
 
@@ -19,7 +19,7 @@ For `gown build`, `gown run` and `gown test`, the launcher selects `$(brew --pre
 
 ## Check the installation
 
-`gown version` prints `gown version go1.27.5 darwin/arm64`. Revision 3 follows [Go command conventions](https://github.com/tsmvision/gown/blob/25eb268ee46ed21e24d45257e0014e4c211b8215/docs/cli.md). The top-level flags `-v`, `-V` and `--version` produce the unknown flag diagnostic and usage on standard error, leave standard output empty and exit with status 2. Use `gown help` or `gown help build` for usage.
+`gown version` prints `gown version go1.27.5 darwin/arm64`. Revision 3 follows [Go command conventions](https://github.com/tsmvision/gown/blob/44d0b3372070187d3358fe5d9facf165750ac522/docs/cli.md). The top-level flags `-v`, `-V` and `--version` produce the unknown flag diagnostic and usage on standard error, leave standard output empty and exit with status 2. Use `gown help` or `gown help build` for usage.
 
 ```sh
 release="$(brew --prefix tsmvision/gown/gown)/libexec"
@@ -30,6 +30,8 @@ gown run "$release/examples/stdlib.gown"
 ```
 
 The counter prints 40 and 42 on separate lines. The standard library example ends with `ok`. Open `$release/docs/gown-one-page.html` offline. The formula tests cover a broken `clang` first on PATH, an explicit compiler override, and a read after moving a buffer into a channel. The last case must fail with E204 and leave no executable.
+
+Use `gown test "$release/examples/shop"` for the module summary and `gown test -v -run TestQuote "$release/examples/shop"` for a detailed run. The `-v` flag belongs to the test command. The global `gown -v` follows Go's usage error behavior.
 
 ## Update or remove
 
@@ -43,4 +45,4 @@ To register the tap separately, use `brew tap tsmvision/gown`. To remove it, fir
 
 ## Source and verification
 
-Revision 3 builds [Gown 25eb268](https://github.com/tsmvision/gown/commit/25eb268ee46ed21e24d45257e0014e4c211b8215) from a SHA-256-pinned [source archive](https://github.com/tsmvision/gown/archive/25eb268ee46ed21e24d45257e0014e4c211b8215.tar.gz). Check the [desktop jobs](https://github.com/tsmvision/gown/actions/runs/53104463219) and [Homebrew installation workflow](.github/workflows/homebrew.yml) for this revision before merging. Keep the compiler and `src` at the same revision. Revisions 1 and 2 used the original [go1.27.5 release](https://github.com/tsmvision/gown/releases/tag/go1.27.5), which remains available unchanged. Intel and Rosetta installations are outside this formula's scope.
+Revision 3 builds [Gown 44d0b33](https://github.com/tsmvision/gown/commit/44d0b3372070187d3358fe5d9facf165750ac522) from a SHA-256-pinned [source archive](https://github.com/tsmvision/gown/archive/44d0b3372070187d3358fe5d9facf165750ac522.tar.gz). Check the [desktop jobs](https://github.com/tsmvision/gown/actions/runs/53105303414) and [Homebrew installation workflow](.github/workflows/homebrew.yml) for this revision before merging. Keep the compiler and `src` at the same revision. Revisions 1 and 2 used the original [go1.27.5 release](https://github.com/tsmvision/gown/releases/tag/go1.27.5), which remains available unchanged. Intel and Rosetta installations are outside this formula's scope.

@@ -1,9 +1,9 @@
 class Gown < Formula
   desc "Native compiler for Gown with checked ownership and borrowing"
   homepage "https://github.com/tsmvision/gown"
-  url "https://github.com/tsmvision/gown/archive/25eb268ee46ed21e24d45257e0014e4c211b8215.tar.gz"
+  url "https://github.com/tsmvision/gown/archive/44d0b3372070187d3358fe5d9facf165750ac522.tar.gz"
   version "go1.27.5"
-  sha256 "71089883bff5b679a43fb505556f0d1d835ab2e0e0f7bbd80dda880d43259156"
+  sha256 "e6a5e64e2ea59a463a0102da50ce05ffa66a5bb254553b5ee95c9c38db31156b"
   revision 3
 
   depends_on "rust" => :build
@@ -74,6 +74,11 @@ class Gown < Formula
     GOWN
     assert_equal "ok\n", shell_output("#{bin}/gown run #{libexec}/examples/stdlib.gown").lines.last
     assert_equal "ok\n", shell_output("#{bin}/gown run #{libexec}/tests/pass/go-bits-div.gown")
+    shop = libexec/"examples/shop"
+    assert_match %r{\Aok  \tdemo/shop\t\d+\.\d{3}s\n\z}, shell_output("#{bin}/gown test #{shop}")
+    details = shell_output("#{bin}/gown test -v -run TestQuote #{shop}")
+    assert_match "=== RUN   TestQuote\n10\n20\n21\n30\n31\n--- PASS: TestQuote (", details
+    assert_match "\nPASS\nok  \tdemo/shop\t", details
     assert_equal "illegal base32 data at input byte 8\nok\n",
                  shell_output("#{bin}/gown run #{libexec}/tests/pass/go-base32.gown")
     error = shell_output("#{bin}/gown build -o invalid #{libexec}/tests/fail/base32-short.gown 2>&1", 1)
